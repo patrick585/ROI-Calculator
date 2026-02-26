@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lugh Agentics — ROI Calculator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #f5f5f5, #fff, #fafafa); min-height: 100vh; padding: 24px; color: #1a1a1a; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* Header with Lugh branding */
+  .header { text-align: center; margin-bottom: 36px; }
+  .logo-area { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 16px; }
+  .logo-text { font-size: 22px; font-weight: 700; color: #111; letter-spacing: 1px; }
+  .badge { display: inline-block; background: #111; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 20px; letter-spacing: 1.5px; margin-bottom: 10px; }
+  h1 { font-size: 2rem; font-weight: 800; color: #111; margin-bottom: 6px; }
+  .subtitle { color: #777; font-size: 14px; max-width: 520px; margin: 0 auto; }
+
+  .grid { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: #fff; border-radius: 16px; border: 1px solid #e5e5e5; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 20px; }
+  .card-green { background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border-color: #bbf7d0; }
+
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .section-num { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .num-red { background: #fee2e2; color: #dc2626; }
+  .num-amber { background: #fef3c7; color: #d97706; }
+  .num-dark { background: #111; color: #fff; }
+  .section-title { font-weight: 600; color: #222; font-size: 15px; }
+
+  .slider-group { margin-bottom: 20px; }
+  .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .slider-label { font-size: 13px; font-weight: 500; color: #444; }
+  .slider-sublabel { font-size: 11px; color: #999; margin-left: 6px; }
+  .slider-value { font-size: 13px; font-weight: 600; color: #111; background: #f3f3f3; padding: 2px 10px; border-radius: 6px; }
+
+  input[type="range"] { width: 100%; height: 8px; border-radius: 8px; background: #e0e0e0; outline: none; -webkit-appearance: none; cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #111; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.25); cursor: pointer; }
+  input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #111; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.25); cursor: pointer; }
+
+  .slider-range { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 2px; }
+
+  .subtotal { border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .subtotal-red { background: #fef2f2; }
+  .subtotal-red .st-label { color: #dc2626; font-size: 13px; font-weight: 500; }
+  .subtotal-red .st-value { color: #b91c1c; font-size: 18px; font-weight: 700; }
+  .subtotal-amber { background: #fffbeb; }
+  .subtotal-amber .st-label { color: #d97706; font-size: 13px; font-weight: 500; }
+  .subtotal-amber .st-value { color: #b45309; font-size: 18px; font-weight: 700; }
+
+  .results-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #666; margin-bottom: 16px; }
+  .results-label-green { color: #15803d; }
+  .big-number { text-align: center; margin-bottom: 20px; }
+  .big-number .value { font-size: 2rem; font-weight: 800; color: #dc2626; }
+  .big-number .desc { font-size: 11px; color: #999; margin-top: 2px; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-card { border-radius: 12px; padding: 14px; text-align: center; border: 1px solid; }
+  .stat-card .stat-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; margin-bottom: 4px; }
+  .stat-card .stat-value { font-size: 1.1rem; font-weight: 700; }
+  .stat-card .stat-sub { font-size: 10px; opacity: 0.5; margin-top: 2px; }
+  .stat-red { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-color: #fecaca; color: #b91c1c; }
+  .stat-amber { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fde68a; color: #b45309; }
+  .stat-green { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color: #bbf7d0; color: #15803d; }
+  .stat-dark { background: linear-gradient(135deg, #f5f5f5, #e8e8e8); border-color: #ccc; color: #111; }
+  .stat-grid-single { grid-template-columns: 1fr; }
+
+  .urgency-bar-bg { height: 14px; background: #e0e0e0; border-radius: 10px; overflow: hidden; position: relative; }
+  .urgency-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #facc15, #f97316, #dc2626); transition: width 0.5s ease; }
+  .urgency-labels { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 4px; }
+  .urgency-text { text-align: center; font-size: 13px; color: #444; margin-top: 10px; }
+  .urgency-text span { font-weight: 700; color: #dc2626; }
+
+  .script-btn { width: 100%; padding: 14px; border: none; border-radius: 12px; background: #111; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .script-btn:hover { background: #333; }
+
+  .script-box { margin-top: 24px; }
+  .script-box h3 { font-weight: 600; color: #222; margin-bottom: 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .script-icon { width: 24px; height: 24px; border-radius: 6px; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .script-content { background: #fafafa; border-radius: 12px; padding: 20px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; color: #444; white-space: pre-wrap; line-height: 1.7; border: 1px solid #e5e5e5; }
+  .script-note { text-align: center; font-size: 11px; color: #999; margin-top: 10px; }
+
+  .footer { text-align: center; font-size: 11px; color: #bbb; margin-top: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Branded Header -->
+  <div class="header">
+    <div class="logo-area">
+      <span class="logo-text">LUGH AGENTICS</span>
+    </div>
+    <div class="badge">ROI CALCULATOR</div>
+    <h1>Cost of Inaction Calculator</h1>
+    <p class="subtitle">Quantify the monthly bleed using your prospect's own numbers. Adjust the sliders to match their situation.</p>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT COLUMN: Inputs -->
+    <div>
+      <!-- Wasted Time -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-num num-red">1</div>
+          <div class="section-title">Wasted Time</div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Hours chasing leads</span><span class="slider-sublabel">/month</span></div>
+            <span class="slider-value" id="v-hours">60 hrs</span>
+          </div>
+          <input type="range" id="hours" min="10" max="160" step="5" value="60" oninput="update()">
+          <div class="slider-range"><span>10 hrs</span><span>160 hrs</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Qualified calls generated</span><span class="slider-sublabel">/month</span></div>
+            <span class="slider-value" id="v-calls">3 calls</span>
+          </div>
+          <input type="range" id="calls" min="1" max="20" step="1" value="3" oninput="update()">
+          <div class="slider-range"><span>1 call</span><span>20 calls</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Opportunity cost</span><span class="slider-sublabel">/hour</span></div>
+            <span class="slider-value" id="v-rate">$300</span>
+          </div>
+          <input type="range" id="rate" min="100" max="1000" step="25" value="300" oninput="update()">
+          <div class="slider-range"><span>$100</span><span>$1,000</span></div>
+        </div>
+        <div class="subtotal subtotal-red">
+          <span class="st-label">Monthly time cost</span>
+          <span class="st-value" id="time-cost">$18.0K</span>
+        </div>
+      </div>
+
+      <!-- Pipeline Leaks -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-num num-amber">2</div>
+          <div class="section-title">Pipeline Leaks</div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Deals dropped per quarter</span></div>
+            <span class="slider-value" id="v-deals">2 deals</span>
+          </div>
+          <input type="range" id="deals" min="1" max="10" step="1" value="2" oninput="update()">
+          <div class="slider-range"><span>1 deal</span><span>10 deals</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Avg deal size (low)</span></div>
+            <span class="slider-value" id="v-dealLow">$50,000</span>
+          </div>
+          <input type="range" id="dealLow" min="10000" max="250000" step="5000" value="50000" oninput="update()">
+          <div class="slider-range"><span>$10,000</span><span>$250,000</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Avg deal size (high)</span></div>
+            <span class="slider-value" id="v-dealHigh">$100,000</span>
+          </div>
+          <input type="range" id="dealHigh" min="10000" max="500000" step="5000" value="100000" oninput="update()">
+          <div class="slider-range"><span>$10,000</span><span>$500,000</span></div>
+        </div>
+        <div class="subtotal subtotal-amber">
+          <span class="st-label">Monthly pipeline loss</span>
+          <span class="st-value" id="pipeline-cost">$33.3K – $100.0K</span>
+        </div>
+      </div>
+
+      <!-- Your Fee -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-num num-dark">3</div>
+          <div class="section-title">Your Fee</div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Setup & support (low)</span></div>
+            <span class="slider-value" id="v-feeLow">$20,000</span>
+          </div>
+          <input type="range" id="feeLow" min="5000" max="100000" step="1000" value="20000" oninput="update()">
+          <div class="slider-range"><span>$5,000</span><span>$100,000</span></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <div><span class="slider-label">Setup & support (high)</span></div>
+            <span class="slider-value" id="v-feeHigh">$35,000</span>
+          </div>
+          <input type="range" id="feeHigh" min="5000" max="150000" step="1000" value="35000" oninput="update()">
+          <div class="slider-range"><span>$5,000</span><span>$150,000</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Results -->
+    <div>
+      <!-- Monthly Bleed -->
+      <div class="card">
+        <div class="results-label">Monthly Bleed</div>
+        <div class="big-number">
+          <div class="value" id="total-bleed">$51.3K – $118.0K</div>
+          <div class="desc">lost every month by doing nothing</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card stat-red">
+            <div class="stat-label">Annual Loss</div>
+            <div class="stat-value" id="annual-loss">$616K–$1.4M</div>
+          </div>
+          <div class="stat-card stat-amber">
+            <div class="stat-label">30-60 Day Delay</div>
+            <div class="stat-value" id="delay-cost">$51.3K–$236.0K</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Flip -->
+      <div class="card card-green">
+        <div class="results-label results-label-green">The Flip: Your Value</div>
+        <div class="stat-grid stat-grid-single" style="gap:12px;">
+          <div class="stat-card stat-green">
+            <div class="stat-label">Monthly Net Savings</div>
+            <div class="stat-value" id="net-savings">$16.3K – $98.0K</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-label">ROI on Fee</div>
+            <div class="stat-value" id="roi-pct">147% – 590%</div>
+            <div class="stat-sub">return on investment</div>
+          </div>
+          <div class="stat-card stat-dark">
+            <div class="stat-label">Fee Multiple</div>
+            <div class="stat-value" id="fee-multiple">1.5x – 5.9x</div>
+            <div class="stat-sub">bleed vs. your fee</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Urgency Meter -->
+      <div class="card">
+        <div class="results-label">Urgency Meter</div>
+        <div class="urgency-bar-bg">
+          <div class="urgency-bar-fill" id="urgency-fill" style="width:36%"></div>
+        </div>
+        <div class="urgency-labels"><span>Low urgency</span><span>Critical</span></div>
+        <p class="urgency-text">Every month of delay costs <span id="urgency-mult">1.5–5.9x</span> your fee</p>
+      </div>
+
+      <!-- Script Button -->
+      <button class="script-btn" id="script-btn" onclick="toggleScript()">Generate Conversation Script</button>
+    </div>
+  </div>
+
+  <!-- Script Output -->
+  <div class="script-box card" id="script-box" style="display:none;">
+    <h3><span class="script-icon">S</span> Your Conversation Script</h3>
+    <div class="script-content" id="script-content"></div>
+    <p class="script-note">Adjust the sliders above and this script updates automatically with your prospect's numbers.</p>
+  </div>
+
+  <p class="footer">Lugh Agentics — Built for live prospect conversations</p>
+</div>
+
+<script>
+function fmt(val) {
+  if (val >= 1000000) return '$' + (val / 1000000).toFixed(1) + 'M';
+  if (val >= 1000) return '$' + (val / 1000).toFixed(1) + 'K';
+  return '$' + val.toLocaleString();
+}
+function fmtFull(val) { return '$' + val.toLocaleString(); }
+
+function update() {
+  const hours = +document.getElementById('hours').value;
+  const calls = +document.getElementById('calls').value;
+  const rate = +document.getElementById('rate').value;
+  const deals = +document.getElementById('deals').value;
+  const dealLow = +document.getElementById('dealLow').value;
+  const dealHigh = +document.getElementById('dealHigh').value;
+  const feeLow = +document.getElementById('feeLow').value;
+  const feeHigh = +document.getElementById('feeHigh').value;
+
+  document.getElementById('v-hours').textContent = hours + ' hrs';
+  document.getElementById('v-calls').textContent = calls + ' calls';
+  document.getElementById('v-rate').textContent = fmtFull(rate);
+  document.getElementById('v-deals').textContent = deals + ' deals';
+  document.getElementById('v-dealLow').textContent = fmtFull(dealLow);
+  document.getElementById('v-dealHigh').textContent = fmtFull(dealHigh);
+  document.getElementById('v-feeLow').textContent = fmtFull(feeLow);
+  document.getElementById('v-feeHigh').textContent = fmtFull(feeHigh);
+
+  const wastedTime = hours * rate;
+  const pipeLowQ = deals * dealLow;
+  const pipeHighQ = (deals + 1) * dealHigh;
+  const pipeLowM = Math.round(pipeLowQ / 3);
+  const pipeHighM = Math.round(pipeHighQ / 3);
+  const bleedLow = wastedTime + pipeLowM;
+  const bleedHigh = wastedTime + pipeHighM;
+  const savingsLow = bleedLow - feeHigh;
+  const savingsHigh = bleedHigh - feeLow;
+  const roiLow = feeHigh > 0 ? Math.round((bleedLow / feeHigh) * 100) : 0;
+  const roiHigh = feeLow > 0 ? Math.round((bleedHigh / feeLow) * 100) : 0;
+  const multLow = feeHigh > 0 ? (bleedLow / feeHigh).toFixed(1) : '0';
+  const multHigh = feeLow > 0 ? (bleedHigh / feeLow).toFixed(1) : '0';
+  const annualLow = bleedLow * 12;
+  const annualHigh = bleedHigh * 12;
+  const delayLow = bleedLow;
+  const delayHigh = bleedHigh * 2;
+
+  document.getElementById('time-cost').textContent = fmt(wastedTime);
+  document.getElementById('pipeline-cost').textContent = fmt(pipeLowM) + ' – ' + fmt(pipeHighM);
+  document.getElementById('total-bleed').textContent = fmt(bleedLow) + ' – ' + fmt(bleedHigh);
+  document.getElementById('annual-loss').textContent = fmt(annualLow) + '–' + fmt(annualHigh);
+  document.getElementById('delay-cost').textContent = fmt(delayLow) + '–' + fmt(delayHigh);
+  document.getElementById('net-savings').textContent = fmt(savingsLow) + ' – ' + fmt(savingsHigh);
+  document.getElementById('roi-pct').textContent = roiLow + '% – ' + roiHigh + '%';
+  document.getElementById('fee-multiple').textContent = multLow + 'x – ' + multHigh + 'x';
+  document.getElementById('urgency-mult').textContent = multLow + '–' + multHigh + 'x';
+
+  const urgencyWidth = Math.min(100, Math.max(10, (bleedLow / (feeHigh || 1)) * 25));
+  document.getElementById('urgency-fill').style.width = urgencyWidth + '%';
+
+  if (document.getElementById('script-box').style.display !== 'none') {
+    updateScript(hours, calls, rate, deals, dealLow, dealHigh, feeLow, feeHigh, wastedTime, pipeLowQ, pipeHighQ, pipeLowM, pipeHighM, bleedLow, bleedHigh, savingsLow, savingsHigh, multLow, multHigh);
+  }
+}
+
+function toggleScript() {
+  const box = document.getElementById('script-box');
+  const btn = document.getElementById('script-btn');
+  if (box.style.display === 'none') {
+    box.style.display = 'block';
+    btn.textContent = 'Hide Conversation Script';
+    update();
+    const hours = +document.getElementById('hours').value;
+    const calls = +document.getElementById('calls').value;
+    const rate = +document.getElementById('rate').value;
+    const deals = +document.getElementById('deals').value;
+    const dealLow = +document.getElementById('dealLow').value;
+    const dealHigh = +document.getElementById('dealHigh').value;
+    const feeLow = +document.getElementById('feeLow').value;
+    const feeHigh = +document.getElementById('feeHigh').value;
+    const wastedTime = hours * rate;
+    const pipeLowQ = deals * dealLow;
+    const pipeHighQ = (deals + 1) * dealHigh;
+    const pipeLowM = Math.round(pipeLowQ / 3);
+    const pipeHighM = Math.round(pipeHighQ / 3);
+    const bleedLow = wastedTime + pipeLowM;
+    const bleedHigh = wastedTime + pipeHighM;
+    const savingsLow = bleedLow - feeHigh;
+    const savingsHigh = bleedHigh - feeLow;
+    const multLow = feeHigh > 0 ? (bleedLow / feeHigh).toFixed(1) : '0';
+    const multHigh = feeLow > 0 ? (bleedHigh / feeLow).toFixed(1) : '0';
+    updateScript(hours, calls, rate, deals, dealLow, dealHigh, feeLow, feeHigh, wastedTime, pipeLowQ, pipeHighQ, pipeLowM, pipeHighM, bleedLow, bleedHigh, savingsLow, savingsHigh, multLow, multHigh);
+  } else {
+    box.style.display = 'none';
+    btn.textContent = 'Generate Conversation Script';
+  }
+}
+
+function updateScript(hours, calls, rate, deals, dealLow, dealHigh, feeLow, feeHigh, wastedTime, pipeLowQ, pipeHighQ, pipeLowM, pipeHighM, bleedLow, bleedHigh, savingsLow, savingsHigh, multLow, multHigh) {
+  const script =
+`"You mentioned spending about ${hours} hours a month chasing leads that only yield ${calls}-${calls+1} qualified calls."
+
+"At a modest $${rate} per hour opportunity cost for someone at your level, that's around ${fmt(wastedTime)} monthly in wasted time."
+
+"Plus, you're dropping ${deals}-${deals+1} deals per quarter from pipeline gaps, with average deals at ${fmt(dealLow)}-${fmt(dealHigh)}—that's ${fmt(pipeLowQ)}-${fmt(pipeHighQ)} lost every 90 days, or roughly ${fmt(pipeLowM)}-${fmt(pipeHighM)} per month."
+
+"Conservatively, you're bleeding ${fmt(bleedLow)}-${fmt(bleedHigh)} monthly."
+
+"Our setup and ongoing support is ${fmt(feeLow)}-${fmt(feeHigh)}. In just the next 30-60 days of delaying, you've already lost ${multLow}-${multHigh} times our fee in invisible costs."
+
+"This isn't an expense—it's a ${fmt(savingsLow)}-${fmt(savingsHigh)} monthly savings. Doing nothing is what's truly expensive."`;
+
+  document.getElementById('script-content').textContent = script;
+}
+
+update();
+</script>
+</body>
+</html>
